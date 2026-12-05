@@ -16,6 +16,7 @@ const poems = (await getCollection("poems"))
   current="book"
   bodyClass="book-page-view"
 >
+  <link slot="head" rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif:ital,wght@0,400;1,400&amp;display=swap" />
   <FlipBook client:only="react" poems={poems}>
     <div slot="fallback" class="book-fallback">
       <h1>Va vào lần yêu cuối</h1>
