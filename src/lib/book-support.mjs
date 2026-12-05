@@ -18,8 +18,8 @@ export function getSiteSupport() {
   return getSupportConfig({
     MODE: import.meta.env.MODE,
     DEV: import.meta.env.DEV,
-    BOOK_SUPPORT_ENABLED: import.meta.env.BOOK_SUPPORT_ENABLED,
-    BOOK_SUPPORT_QR_PATH: import.meta.env.BOOK_SUPPORT_QR_PATH,
+    BOOK_SUPPORT_ENABLED: import.meta.env.BOOK_SUPPORT_ENABLED ?? "true",
+    BOOK_SUPPORT_QR_PATH: import.meta.env.BOOK_SUPPORT_QR_PATH ?? "/ma-qr-gui-chut-thuong.jpeg",
     BOOK_SUPPORT_ACCOUNT_NUMBER: import.meta.env.BOOK_SUPPORT_ACCOUNT_NUMBER,
     BOOK_SUPPORT_BANK: import.meta.env.BOOK_SUPPORT_BANK,
     BOOK_SUPPORT_RECIPIENT: import.meta.env.BOOK_SUPPORT_RECIPIENT,
