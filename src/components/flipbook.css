@@ -46,7 +46,25 @@
   background: radial-gradient(ellipse at 30% 22%, #fff7 0%, transparent 74%),
     repeating-linear-gradient(109deg, #886e5010 0, transparent 1px 5px);
 }
-.pencil-book__art { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.pencil-book__art {
+  position: absolute;
+  bottom: 5.7%;
+  left: 22%;
+  width: 56%;
+  height: 27%;
+  max-width: none;
+  object-fit: contain;
+  mix-blend-mode: multiply;
+  pointer-events: none;
+}
+.pencil-book__art--L { left: 36%; }
+.pencil-book__art--R { left: 8%; }
+.pencil-book__art--spread-0,
+.pencil-book__art--spread-1 { width: 142%; height: 25%; bottom: 4.2%; }
+.pencil-book__art--spread-0 { left: 29%; }
+.pencil-book__art--spread-1 { left: -71%; }
+.pencil-book__leaf--cover .pencil-book__art,
+.pencil-book__leaf--back .pencil-book__art { bottom: 13%; height: 29%; }
 .pencil-book__poem { position: relative; margin: 11cqw 8.5cqw 0; font-family: Georgia, "Times New Roman", serif; }
 .pencil-book__poem--L { text-align: left; }
 .pencil-book__poem--C { text-align: center; }

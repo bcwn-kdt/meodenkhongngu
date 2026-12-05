@@ -19,15 +19,12 @@ function splitVerse(verse) {
   return [lines.slice(0, split).join("\n"), lines.slice(split).join("\n")];
 }
 
-function flyleaf(order) {
-  const x = 19 + (order * 13) % 39;
-  const y = 26 + (order * 7) % 24;
-  const path = ["M12 74 Q", x, " ", y, " 87 65 M18 77 Q", x + 4, " ", y + 8, " 75 71"].join("");
-  return ["C", "Nét chì trên trang lót", path];
-}
+const flyleaves = [endpaper, ["C", "Lá xô thơm"], ["C", "Hai viên sỏi"], ["C", "Một chiếc lông vũ"], ["C", "Viên sỏi có vân"], ["C", "Một nhánh cây khô"]];
 
 export function makeBook(poems) {
-  const pages = [{ key: "cover", kind: "cover", plate: cover, seed: 60 }];
+  let flyleafIndex = 0;
+
+  const pages = [{ key: "cover", kind: "cover", plate: cover, art: 60 }];
   const chapters = [];
   for (const poem of poems) {
     const verse = readVerse(poem.body);
@@ -35,17 +32,17 @@ export function makeBook(poems) {
     const spread = spreads.has(poem.order) || verse.split("\n").length > 17;
     // Hard cover is 0. Spreads start on odd-numbered leaves.
     if (spread && pages.length % 2 === 0) {
-      pages.push({ key: "flyleaf-" + poem.id, kind: "flyleaf", plate: flyleaf(poem.order), seed: poem.order + 100 });
+      pages.push({ key: "flyleaf-" + poem.id, kind: "flyleaf", plate: flyleaves[flyleafIndex], art: 61 + flyleafIndex++ });
     }
     chapters.push({ id: poem.id, title: poem.title, index: pages.length });
     (spread ? splitVerse(verse) : [verse]).forEach((text, panel) => {
       pages.push({ key: poem.id + "-" + panel, kind: "verse", title: poem.title,
-        plate, seed: poem.order, spread, panel, text });
+        plate, art: plate === endpaper ? 61 : poem.order, spread, panel, text });
     });
   }
   if (pages.length % 2 === 0) {
-    pages.push({ key: "endpaper", kind: "flyleaf", plate: endpaper, seed: 61 });
+    pages.push({ key: "endpaper", kind: "flyleaf", plate: flyleaves[flyleafIndex], art: 61 + flyleafIndex });
   }
-  pages.push({ key: "back", kind: "back", plate: flyleaf(61), seed: 62 });
+  pages.push({ key: "back", kind: "back", plate: ["C", "Một chiếc phao ở đường chân trời"], art: 67 });
   return { pages, chapters };
 }

@@ -1,6 +1,5 @@
 import { createContext, forwardRef, useContext, useEffect, useMemo, useRef, useState } from "react";
 import HTMLFlipBook from "react-pageflip";
-import { drawPencil } from "../lib/book-art.mjs";
 import { makeBook } from "../lib/book-pages.mjs";
 import "./flipbook.css";
 
@@ -8,16 +7,16 @@ const ReadingPosition = createContext({ current: 0, mobile: false });
 const mobileQuery = "(max-width: 760px)";
 
 function Pencil({ page }) {
-  const [image, setImage] = useState("");
-  useEffect(() => {
-    const canvas = document.createElement("canvas");
-    canvas.width = 550;
-    canvas.height = 813;
-    drawPencil(canvas, page.plate, page.seed, page.panel ?? 0, page.spread);
-    // PageFlip clones the leaf during a turn. An image preserves the drawing in the clone.
-    setImage(canvas.toDataURL());
-  }, [page]);
-  return image && <img className="pencil-book__art" src={image} alt={page.plate[1]} draggable={false} />;
+  const alignment = page.spread ? "spread-" + page.panel : page.plate[0];
+  return (
+    <img
+      className={"pencil-book__art pencil-book__art--" + alignment}
+      src={import.meta.env.BASE_URL + "art/graphite/" + page.art + ".webp"}
+      alt={page.spread && page.panel === 1 ? "" : page.plate[1]}
+      draggable={false}
+      decoding="async"
+    />
+  );
 }
 
 const Leaf = forwardRef(function Leaf({ page, index, last }, ref) {
