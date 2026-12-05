@@ -1,0 +1,96 @@
+.pencil-book {
+  --paper: #f3efe6;
+  --ink: #312b25;
+  padding: clamp(28px, 5vw, 64px) 12px 64px;
+  color: #efe8db;
+}
+.pencil-book > h1 {
+  margin: 0 0 20px;
+  text-align: center;
+  font: 500 clamp(32px, 5vw, 58px)/1 var(--font-serif, Georgia, serif);
+}
+.pencil-book__controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 8px 12px;
+  max-width: 880px;
+  margin: 0 auto 18px;
+  font: 400 13px/1.35 var(--font-ui, sans-serif);
+}
+.pencil-book__controls button,
+.pencil-book__controls select {
+  min-height: 44px;
+  border: 1px solid #817566;
+  border-radius: 3px;
+  background: #25221e;
+  color: #f0eade;
+  font: inherit;
+}
+.pencil-book__controls button { min-width: 44px; font-size: 20px; cursor: pointer; }
+.pencil-book__controls button:disabled { opacity: .44; cursor: default; }
+.pencil-book__controls label { display: flex; gap: 8px; align-items: center; }
+.pencil-book__controls select { padding: 0 8px; width: min(46vw, 208px); }
+.pencil-book__controls [role="status"] { min-width: 106px; text-align: center; font-variant-numeric: tabular-nums; }
+.pencil-book :focus-visible { outline: 2px solid #dcc59e; outline-offset: 3px; }
+.pencil-book__stage { width: 100%; max-width: 880px; margin-inline: auto; }
+.pencil-book__volume { filter: drop-shadow(0 24px 28px #0007); touch-action: pan-y; }
+.pencil-book__leaf { background: var(--paper); color: var(--ink); overflow: hidden; }
+.pencil-book__paper {
+  position: relative;
+  container-type: inline-size;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: radial-gradient(ellipse at 30% 22%, #fff7 0%, transparent 74%),
+    repeating-linear-gradient(109deg, #886e5010 0, transparent 1px 5px);
+}
+.pencil-book__art { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.pencil-book__poem { position: relative; margin: 11cqw 8.5cqw 0; font-family: Georgia, "Times New Roman", serif; }
+.pencil-book__poem--L { text-align: left; }
+.pencil-book__poem--C { text-align: center; }
+.pencil-book__poem--R { text-align: right; }
+.pencil-book__poem h2 {
+  margin: 0 0 4.5cqw;
+  color: inherit;
+  font: 500 7.1cqw/1.06 var(--font-serif, Georgia, serif);
+  letter-spacing: -.025em;
+}
+.pencil-book__verse {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font: 400 4.05cqw/1.32 Georgia, "Times New Roman", serif;
+}
+.pencil-book__verse--dense { font-size: 3.7cqw; line-height: 1.29; }
+.pencil-book__folio {
+  position: absolute;
+  bottom: 3.3cqw;
+  left: 0;
+  right: 0;
+  color: #655c50;
+  text-align: center;
+  font: 400 2.8cqw/1 var(--font-ui, sans-serif);
+}
+.pencil-book__leaf--cover, .pencil-book__leaf--back {
+  background: #dfd5c4;
+  box-shadow: inset 0 0 0 1px #6d6158;
+}
+.pencil-book__cover-copy { position: relative; margin: 28cqw 8cqw 0; text-align: center; }
+.pencil-book__cover-copy > p:first-child {
+  margin: 0 0 8cqw;
+  font: 500 3.1cqw/1.2 var(--font-ui, sans-serif);
+  letter-spacing: .13em;
+  text-transform: uppercase;
+}
+.pencil-book__cover-title {
+  margin: 0;
+  font: 500 14.5cqw/.91 var(--font-serif, Georgia, serif);
+  letter-spacing: -.06em;
+}
+@media (max-width: 760px) {
+  .pencil-book__stage { max-width: 440px; }
+  .pencil-book__controls label { flex-basis: 100%; justify-content: center; }
+}
+.pencil-book__poem--brief { margin-top: 25cqw; }
+.pencil-book__poem--short { margin-top: 17cqw; }
