@@ -1,0 +1,182 @@
+---
+import { getSiteSupport } from "../lib/book-support.mjs";
+const { enabled, preview, qr, account } = getSiteSupport();
+---
+{enabled && (
+  <section class="book-tip" id="gui-chut-thuong" aria-labelledby="gui-chut-thuong-title" data-book-tip>
+    <div class="book-tip__letter">
+      <h2 id="gui-chut-thuong-title">Gửi chút thương</h2>
+      <p>Nếu có câu thơ nào còn ở lại với bạn sau khi khép sách, vậy là mình vui rồi. Còn nếu bạn muốn mời mình một ly cà phê để viết tiếp, mình xin nhận. Cảm ơn bạn đã đọc đến đây.</p>
+      <button class="book-tip__button" type="button" data-tip-open aria-haspopup="dialog" aria-controls="book-tip-dialog">
+        Gửi một ly cà phê
+      </button>
+    </div>
+    <dialog class="book-tip__dialog" id="book-tip-dialog" aria-labelledby="book-tip-dialog-title" data-tip-dialog>
+      <div class="book-tip__sheet">
+        <form method="dialog">
+          <button class="book-tip__close" aria-label="Đóng" autofocus>×</button>
+        </form>
+        {preview && <p class="book-tip__preview">Bản xem thử</p>}
+        <h3 id="book-tip-dialog-title">Một ly cà phê</h3>
+        <p class="book-tip__hint">
+          {qr ? "Quét mã bằng ứng dụng ngân hàng, hoặc lưu ảnh để mở từ thư viện ảnh trên điện thoại." :
+            account ? "Sao chép số tài khoản để chuyển khoản trong ứng dụng ngân hàng." :
+            "Mã chuyển khoản sẽ hiện ở đây."}
+        </p>
+        {qr ? (
+          <figure class="book-tip__qr">
+            <img src={qr} alt="Mã QR nhận chuyển khoản" loading="lazy" decoding="async" />
+          </figure>
+        ) : preview && <div class="book-tip__qr book-tip__qr--empty" aria-hidden="true">Mã QR</div>}
+        {account && <dl class="book-tip__account">
+          <div><dt>Ngân hàng</dt><dd>{account.bank}</dd></div>
+          <div><dt>Chủ tài khoản</dt><dd>{account.recipient}</dd></div>
+          <div><dt>Số tài khoản</dt><dd data-tip-number>{account.number}</dd></div>
+        </dl>}
+        <div class="book-tip__actions">
+          {qr && <a href={qr} download={`Gui-chut-thuong-QR.${qr.split(".").pop()}`} class="book-tip__button">Lưu ảnh mã QR</a>}
+          {account && <button type="button" class="book-tip__button" data-tip-copy>Sao chép số tài khoản</button>}
+        </div>
+        {account && <p class="book-tip__status" aria-live="polite" data-tip-status></p>}
+      </div>
+    </dialog>
+  </section>
+)}
+
+<script>
+  document.querySelectorAll<HTMLElement>("[data-book-tip]").forEach((root) => {
+    const opener = root.querySelector<HTMLButtonElement>("[data-tip-open]");
+    const dialog = root.querySelector<HTMLDialogElement>("[data-tip-dialog]");
+    if (!opener || !dialog) return;
+    opener.addEventListener("click", () => dialog.showModal());
+    dialog.addEventListener("click", (event) => {
+      if (event.target === dialog) dialog.close();
+    });
+    dialog.addEventListener("close", () => opener.focus());
+    const copy = root.querySelector<HTMLButtonElement>("[data-tip-copy]");
+    const status = root.querySelector<HTMLElement>("[data-tip-status]");
+    const number = root.querySelector<HTMLElement>("[data-tip-number]");
+    if (copy && status && number) {
+      copy.addEventListener("click", async () => {
+        try {
+          await navigator.clipboard.writeText(number.textContent?.trim() ?? "");
+          status.textContent = "Đã sao chép số tài khoản.";
+        } catch {
+          const select = window.getSelection();
+          const range = document.createRange();
+          range.selectNodeContents(number);
+          select?.removeAllRanges();
+          select?.addRange(range);
+          status.textContent = "Chạm giữ vào số tài khoản để sao chép.";
+        }
+      });
+      dialog.addEventListener("close", () => { status.textContent = ""; });
+    }
+  });
+</script>
+
+<style>
+  .book-tip {
+    --tip-paper: #181617;
+    --tip-ink: #f3e9dc;
+    --tip-soft: #ccc0b5;
+    --tip-line: #766962;
+    width: min(920px, calc(100% - 32px));
+    margin: 0 auto clamp(52px, 8vw, 104px);
+    scroll-margin-top: 6rem;
+    color: var(--tip-ink);
+  }
+  .book-tip__letter {
+    background: radial-gradient(ellipse at 20% 8%, #222021, transparent 90%), var(--tip-paper);
+    border-top: 1px solid #4c413d;
+    padding: clamp(29px, 6vw, 65px) clamp(23px, 7.5vw, 94px);
+  }
+  .book-tip h2, .book-tip h3 {
+    margin: 0;
+    color: inherit;
+    letter-spacing: -.045em;
+    font: 400 clamp(25px, 4vw, 36px)/1.1 "Noto Serif", Georgia, serif;
+  }
+  .book-tip__letter p {
+    max-width: 35rem;
+    margin: 15px 0 24px;
+    color: var(--tip-soft);
+    font: 400 1rem/1.8 "Noto Serif", Georgia, serif;
+  }
+  .book-tip__button, .book-tip__close {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    box-sizing: border-box;
+    min-height: 44px;
+    border: 1px solid var(--tip-line);
+    border-radius: 2px;
+    padding: 8px 15px;
+    background: transparent;
+    color: var(--tip-ink);
+    font: 400 .875rem/1.25 var(--font-ui, system-ui, sans-serif);
+    text-decoration: none;
+    cursor: pointer;
+  }
+  .book-tip__button:hover, .book-tip__close:hover { background: #32292a; }
+  .book-tip :focus-visible { outline: 2px solid #ead3b8; outline-offset: 3px; }
+  .book-tip__dialog {
+    position: fixed;
+    width: min(426px, calc(100% - 28px));
+    max-width: none;
+    max-height: calc(100dvh - 26px);
+    margin: auto;
+    padding: 0;
+    overflow: auto;
+    border: 1px solid #514540;
+    background: #211c1e;
+    color: var(--tip-ink);
+    box-shadow: 0 16px 64px #0009;
+  }
+  .book-tip__dialog::backdrop { background: #09080bd4; }
+  .book-tip__sheet { position: relative; padding: 28px 24px 25px; }
+  .book-tip__sheet h3 { margin-right: 45px; font-size: 1.6rem; }
+  .book-tip__sheet form { position: absolute; top: 9px; right: 9px; }
+  .book-tip__close { width: 44px; padding: 0; border-color: transparent; font-size: 1.5rem; }
+  .book-tip__preview {
+    margin: 0 0 8px;
+    text-transform: uppercase;
+    letter-spacing: .16em;
+    color: var(--tip-soft);
+    font: 400 .72rem/1.4 var(--font-ui, system-ui, sans-serif);
+  }
+  .book-tip__hint {
+    margin: 11px 0 15px;
+    color: var(--tip-soft);
+    font: 400 .925rem/1.55 var(--font-ui, system-ui, sans-serif);
+  }
+  .book-tip__qr { width: min(100%, 224px); margin: 0 auto 16px; padding: 9px; background: #fff; }
+  .book-tip__qr img { display: block; width: 100%; height: auto; }
+  .book-tip__qr--empty {
+    display: grid;
+    aspect-ratio: 1;
+    place-content: center;
+    border: 1px dashed #96897f;
+    background: #292325;
+    color: var(--tip-soft);
+    font: .9rem var(--font-ui, system-ui, sans-serif);
+  }
+  .book-tip__account { margin: 12px 0; color: var(--tip-soft); font: .875rem/1.5 var(--font-ui, system-ui, sans-serif); }
+  .book-tip__account div { display: flex; flex-wrap: wrap; gap: 2px 12px; justify-content: space-between; }
+  .book-tip__account dd { margin: 0; color: var(--tip-ink); overflow-wrap: anywhere; }
+  .book-tip__actions { display: flex; flex-wrap: wrap; gap: 8px; }
+  .book-tip__actions > * { flex: 1 1 auto; }
+  .book-tip__status { min-height: 1.2em; margin: 8px 0 0; font: .8rem/1.4 var(--font-ui, system-ui, sans-serif); }
+  @media (max-width: 540px) {
+    .book-tip { width: calc(100% - 20px); }
+    .book-tip__dialog {
+      inset: auto 0 0;
+      width: min(100%, 426px);
+      max-height: calc(100dvh - 12px);
+      margin: auto auto 0;
+      border-bottom: 0;
+      border-radius: 10px 10px 0 0;
+    }
+    .book-tip__sheet { padding: 24px 20px max(22px, env(safe-area-inset-bottom)); }
+  }
+</style>

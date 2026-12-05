@@ -1,6 +1,7 @@
 ---
 import BaseLayout from "../../layouts/BaseLayout.astro";
 import FlipBook from "../../components/Flipbook.jsx";
+import BookSupport from "../../components/BookSupport.astro";
 import { getCollection } from "astro:content";
 
 const poems = (await getCollection("poems"))
@@ -23,6 +24,7 @@ const poems = (await getCollection("poems"))
       <a href="/tho">Đọc các bài trong Kho thơ</a>
     </div>
   </FlipBook>
+  <BookSupport />
 </BaseLayout>
 
 <style>

@@ -1,8 +1,13 @@
+---
+import { getSiteSupport, supportPath } from "../lib/book-support.mjs";
+const { enabled } = getSiteSupport();
+---
 <footer class="site-footer">
   <span>Mèo Đen Không Ngủ</span>
   <span>MĐKN</span>
   <nav class="footer-links" aria-label="Liên kết của Mèo Đen Không Ngủ">
     <a href="https://meodenkhongngu.com" rel="noreferrer">meodenkhongngu.com</a>
+    {enabled && <a href={supportPath}>Gửi chút thương</a>}
     <a class="instagram-link" href="https://www.instagram.com/meodenkhongngu/" rel="noreferrer">Instagram · @meodenkhongngu <span aria-hidden="true">↗</span></a>
   </nav>
 </footer>
