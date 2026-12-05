@@ -3,49 +3,64 @@ import HTMLFlipBook from "react-pageflip";
 import { makeBook } from "../lib/book-pages.mjs";
 import "./flipbook.css";
 
-const ReadingPosition = createContext({ current: 0, mobile: false });
-const mobileQuery = "(max-width: 760px)";
+const mq = "(max-width: 760px)";
+const Reading = createContext(0);
+const artUrl = (art) => import.meta.env.BASE_URL + "art/graphite/" + art + ".webp";
 
-function Pencil({ page }) {
-  const alignment = page.spread ? "spread-" + page.panel : page.plate[0];
+function Paper({ page, index, visible, mobile }) {
+  const {
+    kind, plate, art, spread, panel, align, top, x, y, w, h, face, noArt, letterpress,
+    title, text, lastLine, order,
+  } = page;
+  const lines = text?.split("\n").length ?? 0;
+  const cover = kind === "cover" || kind === "back";
+  const isDense = lines >= 15;
+  const imageFirst = !spread && kind === "verse" && y <= 16;
+  const paperStyle = {
+    "--text-y": top + "%", "--art-x": x + "%", "--art-y": y + "%",
+    "--art-w": w + "%", "--art-h": h == null ? undefined : h + "%",
+  };
+  const classes = [
+    "editorial-paper", "editorial-paper--" + kind, index % 2 === 1 && "editorial-paper--left-leaf", (spread && !letterpress) && "editorial-paper--joined",
+    panel === 1 && "editorial-paper--verso", letterpress && "editorial-paper--ink",
+    imageFirst && "editorial-paper--art-first", noArt && "editorial-paper--no-art",
+    order === 25 && "editorial-paper--title-poem",
+  ].filter(Boolean).join(" ");
+
   return (
-    <img
-      className={"pencil-book__art pencil-book__art--" + alignment}
-      src={import.meta.env.BASE_URL + "art/graphite/" + page.art + ".webp"}
-      alt={page.spread && page.panel === 1 ? "" : page.plate[1]}
-      draggable={false}
-      decoding="async"
-    />
+    <div className={classes} style={kind === "verse" ? paperStyle : undefined} aria-hidden={!visible}
+      data-order={order} data-panel={panel}>
+      {kind === "cover" && (
+        <div className="editorial-cover">
+          <p>Mèo Đen Không Ngủ</p>
+          <p className="editorial-cover__title">Va vào<br/>lần yêu cuối</p>
+        </div>
+      )}
+      {kind === "verse" && (
+        <article className={"editorial-poem editorial-poem--" + align + (isDense ? " editorial-poem--dense" : "")}
+          aria-label={title}>
+          {panel === 0 && <h2 className={face ? "editorial-title--" + face : undefined}>
+            {order === 25 ? <>Va vào<br/>lần yêu cuối</> : title}
+          </h2>}
+          <div className="editorial-verse">{text}</div>
+          {lastLine && <p className="editorial-punch">{lastLine}</p>}
+        </article>
+      )}
+      {!noArt && <div className="editorial-art-frame">
+        <img src={artUrl(art)} className="editorial-art" draggable={false} decoding="async"
+          alt={spread && panel === 1 && !letterpress && !mobile ? "" : plate[1]}/>
+      </div>}
+      {!cover && <span className="editorial-folio" aria-hidden="true">{index}</span>}
+    </div>
   );
 }
 
 const Leaf = forwardRef(function Leaf({ page, index, last }, ref) {
-  const { current, mobile } = useContext(ReadingPosition);
-  const visible = index === current || (!mobile && current % 2 === 1 && index === current + 1);
-  const cover = index === 0 || index === last;
-  const lineCount = page.text?.split("\n").length ?? 0;
-  const rhythm = !page.spread && lineCount <= 6 ? " pencil-book__poem--brief"
-    : !page.spread && lineCount <= 9 ? " pencil-book__poem--short" : "";
-  const dense = lineCount >= 16;
+  const current = useContext(Reading);
+  const visible = index === current || (current % 2 === 1 && index === current + 1);
   return (
-    <div ref={ref} data-density={cover ? "hard" : "soft"}
-      className={"pencil-book__leaf pencil-book__leaf--" + page.kind}>
-      <div className="pencil-book__paper" aria-hidden={!visible}>
-        {Math.abs(index - current) <= 5 && <Pencil page={page} />}
-        {page.kind === "cover" && (
-          <div className="pencil-book__cover-copy">
-            <p>Mèo Đen Không Ngủ</p>
-            <p className="pencil-book__cover-title">Va vào<br />lần yêu cuối</p>
-          </div>
-        )}
-        {page.kind === "verse" && (
-          <article className={"pencil-book__poem pencil-book__poem--" + page.plate[0] + rhythm} aria-label={page.title}>
-            {page.panel === 0 && <h2>{page.title}</h2>}
-            <div className={dense ? "pencil-book__verse pencil-book__verse--dense" : "pencil-book__verse"}>{page.text}</div>
-          </article>
-        )}
-        {!cover && <span className="pencil-book__folio" aria-hidden="true">{index}</span>}
-      </div>
+    <div ref={ref} className="editorial-leaf" data-density={index === 0 || index === last ? "hard" : "soft"}>
+      {Math.abs(index - current) <= 4 && <Paper page={page} index={index} visible={visible}/>}
     </div>
   );
 });
@@ -54,19 +69,19 @@ export default function FlipBook({ poems }) {
   const { pages, chapters } = useMemo(() => makeBook(poems), [poems]);
   const last = pages.length - 1;
   const leaves = useMemo(() => pages.map((page, index) => (
-    <Leaf key={page.key} page={page} index={index} last={last} />
+    <Leaf key={page.key} page={page} index={index} last={last}/>
   )), [pages, last]);
-  const [mobile, setMobile] = useState(() => window.matchMedia(mobileQuery).matches);
+  const [mobile, setMobile] = useState(() => window.matchMedia(mq).matches);
   const [current, setCurrent] = useState(0);
-  const [chosen, setChosen] = useState(null);
   const [ready, setReady] = useState(false);
+  const [target, setTarget] = useState(0);
   const book = useRef(null);
-  const initialPage = useRef(0);
+  const stage = useRef(null);
+  const startPage = useRef(0);
 
   useEffect(() => {
-    const media = window.matchMedia(mobileQuery);
+    const media = window.matchMedia(mq);
     function resize() {
-      initialPage.current = book.current?.pageFlip()?.getCurrentPageIndex() ?? 0;
       setReady(false);
       setMobile(media.matches);
     }
@@ -74,12 +89,27 @@ export default function FlipBook({ poems }) {
     return () => media.removeEventListener("change", resize);
   }, []);
 
-  function go(index) {
-    book.current?.pageFlip()?.turnToPage(index);
-    setChosen(index);
+  function show(index, scroll = false) {
+    const n = Math.min(last, Math.max(0, index));
+    startPage.current = n;
+    setCurrent(n);
+    if (scroll && stage.current && stage.current.getBoundingClientRect().top < 0) {
+      stage.current.scrollIntoView({ block:"start" });
+    }
   }
 
-  function flip(direction) {
+  function go(n) {
+    setTarget(n);
+    if (mobile) show(n, true);
+    else book.current?.pageFlip()?.turnToPage(n);
+  }
+
+  function turn(direction) {
+    setTarget(null);
+    if (mobile) {
+      show(current + direction, true);
+      return;
+    }
     const engine = book.current?.pageFlip();
     if (!engine) return;
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
@@ -90,68 +120,57 @@ export default function FlipBook({ poems }) {
   }
 
   function onKeyDown(event) {
-    if (!ready || event.target.closest("select, input, textarea") || event.altKey || event.ctrlKey || event.metaKey) return;
+    if (!(mobile || ready) || event.target.closest("select,input,textarea") || event.altKey || event.ctrlKey || event.metaKey) return;
     if (event.key === "ArrowRight" || event.key === "ArrowLeft") {
       event.preventDefault();
-      flip(event.key === "ArrowRight" ? 1 : -1);
+      turn(event.key === "ArrowRight" ? 1 : -1);
     }
   }
 
-  const double = !mobile && current % 2 === 1 && current + 1 < last;
+  const isPair = !mobile && current % 2 === 1 && current + 1 < last;
   const position = current === 0 ? "Bìa trước" : current === last ? "Bìa sau"
-    : "Trang " + (double ? current + "–" + (current + 1) : current) + " / " + (last - 1);
+    : (isPair ? current + "–" + (current + 1) : current) + " / " + (last - 1);
   const chapter = chapters.findLast((item) => item.index <= current);
-  const chosenIsVisible = chosen === current || (double && chosen === current + 1);
+  const chosen = target === current || (isPair && target === current + 1);
+  const nav = (footer = false) => (
+    <nav className={"editorial-nav" + (footer ? " editorial-nav--bottom" : "")}
+      aria-label={footer ? "Điều hướng cuối trang" : "Điều hướng sách"}>
+      <button type="button" disabled={!(mobile || ready) || current === 0} onClick={() => turn(-1)}
+        aria-label="Trang trước">Trước</button>
+      <span className="editorial-position" aria-live={footer ? undefined : "polite"}>{position}</span>
+      <button type="button" disabled={!(mobile || ready) || current === last} onClick={() => turn(1)}
+        aria-label="Trang tiếp theo">Tiếp</button>
+      {!footer && <label>
+        <span className="editorial-sr">Mục lục</span>
+        <select disabled={!(mobile || ready)} value={chosen ? target : current === last ? last : chapter?.index ?? 0}
+          onChange={(e) => go(Number(e.target.value))}>
+          <option value={0}>Mục lục · Bìa trước</option>
+          {chapters.map(({ id, index, title }) => <option key={id} value={index}>{title}</option>)}
+          <option value={last}>Bìa sau</option>
+        </select>
+      </label>}
+    </nav>
+  );
 
   return (
-    <section className="pencil-book" aria-labelledby="pencil-book-title" onKeyDown={onKeyDown}>
-      <h1 id="pencil-book-title">Va vào lần yêu cuối</h1>
-      <nav className="pencil-book__controls" aria-label="Điều hướng sách">
-        <button type="button" disabled={!ready || current === 0} onClick={() => flip(-1)} aria-label="Trang trước">←</button>
-        <span role="status">{position}</span>
-        <button type="button" disabled={!ready || current === last} onClick={() => flip(1)} aria-label="Trang tiếp theo">→</button>
-        <label>
-          <span>Mục lục</span>
-          <select disabled={!ready} value={chosenIsVisible ? chosen : current === last ? last : chapter?.index ?? 0}
-            onChange={(event) => go(Number(event.target.value))}>
-            <option value={0}>Bìa trước</option>
-            {chapters.map((item) => <option key={item.id} value={item.index}>{item.title}</option>)}
-            <option value={last}>Bìa sau</option>
-          </select>
-        </label>
-      </nav>
-      <div className="pencil-book__stage" tabIndex={0} aria-label="Sách lật. Dùng phím mũi tên để chuyển trang.">
-        <ReadingPosition.Provider value={{ current, mobile }}>
-          <HTMLFlipBook
-            key={mobile ? "portrait" : "landscape"}
-            ref={book}
-            className="pencil-book__volume"
-            width={440}
-            height={650}
-            size="stretch"
-            minWidth={250}
-            maxWidth={440}
-            minHeight={369}
-            maxHeight={650}
-            showCover
-            usePortrait={mobile}
-            startPage={initialPage.current}
-            flippingTime={650}
-            maxShadowOpacity={0.22}
-            mobileScrollSupport={false}
-            onInit={({ object }) => {
-              setCurrent(object.getCurrentPageIndex());
-              setReady(true);
-            }}
-            onFlip={({ data }) => {
-              setCurrent(data);
-              setChosen(null);
-            }}
-          >
-            {leaves}
-          </HTMLFlipBook>
-        </ReadingPosition.Provider>
+    <section className="editorial-book" data-edition="chu-nho" aria-labelledby="editorial-book-title" onKeyDown={onKeyDown}>
+      <h1 id="editorial-book-title">Va vào lần yêu cuối</h1>
+      {nav()}
+      <div className={"editorial-stage" + (mobile ? " editorial-stage--mobile" : "")} ref={stage}
+        tabIndex={0} aria-label="Sách lật. Dùng phím mũi tên để chuyển trang.">
+        {mobile ? <Paper key={current} page={pages[current]} index={current} visible mobile/> : (
+          <Reading.Provider value={current}>
+            <HTMLFlipBook ref={book} className="editorial-volume" width={460} height={638} size="stretch"
+              minWidth={335} maxWidth={460} minHeight={465} maxHeight={638} showCover usePortrait={false}
+              startPage={startPage.current} flippingTime={575} maxShadowOpacity={0.19} mobileScrollSupport={false}
+              onInit={({ object }) => { show(object.getCurrentPageIndex()); setReady(true); }}
+              onFlip={({ data }) => show(data)}>
+              {leaves}
+            </HTMLFlipBook>
+          </Reading.Provider>
+        )}
       </div>
+      {mobile && nav(true)}
     </section>
   );
 }
