@@ -214,6 +214,7 @@
     height:auto;
   }
   .editorial-stage--mobile .editorial-paper--verse {padding-bottom:35px}
+  .editorial-stage--mobile .editorial-paper--joined.editorial-paper--verso {min-height:240px}
   .editorial-stage--mobile .editorial-poem {margin:clamp(40px,10cqw,59px) 8% 16px}
   .editorial-stage--mobile .editorial-poem h2 {font-size:clamp(22px,7.1cqw,30px)}
   .editorial-stage--mobile .editorial-verse {font-size:clamp(14px,3.4cqw,16px);line-height:1.60}
