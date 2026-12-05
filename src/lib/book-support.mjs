@@ -11,3 +11,17 @@ export function getSupportConfig(env) {
   const enabled = preview || (env.BOOK_SUPPORT_ENABLED === "true" && Boolean(qr || account));
   return { enabled, preview, qr, account };
 }
+
+// Astro resolves each server-side setting at build time. The preview is a
+// local build mode; it is never reachable through a query parameter.
+export function getSiteSupport() {
+  return getSupportConfig({
+    MODE: import.meta.env.MODE,
+    DEV: import.meta.env.DEV,
+    BOOK_SUPPORT_ENABLED: import.meta.env.BOOK_SUPPORT_ENABLED,
+    BOOK_SUPPORT_QR_PATH: import.meta.env.BOOK_SUPPORT_QR_PATH,
+    BOOK_SUPPORT_ACCOUNT_NUMBER: import.meta.env.BOOK_SUPPORT_ACCOUNT_NUMBER,
+    BOOK_SUPPORT_BANK: import.meta.env.BOOK_SUPPORT_BANK,
+    BOOK_SUPPORT_RECIPIENT: import.meta.env.BOOK_SUPPORT_RECIPIENT,
+  });
+}
