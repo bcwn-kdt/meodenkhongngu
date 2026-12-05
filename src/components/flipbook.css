@@ -1,7 +1,8 @@
 .editorial-book {
   --paper:#f7f1e7;
   --ink:#26201d;
-  --dark:#262122;
+  --black-paper:#171617;
+  --cream:#f4eada;
   --folio:#72635b;
   --serif:"Noto Serif",Georgia,"Times New Roman",serif;
   padding:clamp(26px,4vw,48px) 12px 64px;
@@ -55,23 +56,34 @@
   background:var(--paper);
   color:var(--ink);
 }
+/* Text and illustration use separate vertical bands. Their boxes never stack. */
 .editorial-paper--verse {
-  background:linear-gradient(90deg,#f9f4ec00 97%,#75614a10),var(--paper);
+  display:flex;
+  flex-direction:column;
+  padding-bottom:8%;
+  background:linear-gradient(90deg,transparent 97%,#75614a10),var(--paper);
 }
 .editorial-paper--verso {
-  background:linear-gradient(90deg,#75614a14,#f9f4ec00 3%),var(--paper);
+  background:linear-gradient(90deg,#75614a14,transparent 3%),var(--paper);
 }
-.editorial-paper--ink {background:var(--dark);color:#f3e9dd}
+.editorial-paper--dark {
+  --folio:#c2b2a3;
+  background:radial-gradient(ellipse at 38% 25%,#211e20 0%,var(--black-paper) 80%);
+  color:var(--cream);
+}
+.editorial-paper--dark.editorial-paper--left-leaf:not(.editorial-paper--cover) {
+  background:linear-gradient(90deg,transparent 96%,#0005),var(--black-paper);
+}
+.editorial-paper--dark.editorial-paper--verso {background:linear-gradient(90deg,#0005,transparent 4%),var(--black-paper)}
 .editorial-poem {
-  position:absolute;
+  position:relative;
+  flex:none;
   z-index:1;
-  top:var(--text-y);
-  left:10%;
-  right:10%;
+  margin:var(--poem-top) 10% 0;
   font-family:var(--serif);
 }
-.editorial-poem--L {left:13%;right:9%;text-align:left}
-.editorial-poem--R {left:9%;right:13%;text-align:right}
+.editorial-poem--L {margin-inline:13% 9%;text-align:left}
+.editorial-poem--R {margin-inline:9% 13%;text-align:right}
 .editorial-poem--C {text-align:center}
 .editorial-poem h2 {
   margin:0 0 3.6cqw;
@@ -92,10 +104,9 @@
   font:italic 400 4.85cqw/1.25 var(--serif);
   color:#e49787;
 }
-.editorial-paper[data-order="47"][data-panel="1"] .editorial-poem {left:26%}
+/* Single plates can contract vertically, but object-fit preserves the source ratio. */
 .editorial-art-frame {
-  position:absolute;
-  inset:0;
+  position:relative;
   overflow:hidden;
   mix-blend-mode:multiply;
   pointer-events:none;
@@ -103,22 +114,75 @@
 .editorial-art {
   position:absolute;
   display:block;
-  left:var(--art-x,27%);
-  top:var(--art-y,52%);
-  width:var(--art-w,46%);
-  height:var(--art-h,auto);
+  inset:0;
+  width:100%;
+  height:100%;
   max-width:none;
-  object-fit:fill;
-  mask-image:radial-gradient(ellipse closest-side,#000 78%,#000b 90%,transparent);
-  opacity:.88;
+  object-fit:contain;
+  mask-image:radial-gradient(ellipse closest-side,#000 84%,#000a 93%,transparent);
+  opacity:.91;
 }
-.editorial-paper--joined .editorial-art {opacity:.77}
-.editorial-paper--ink .editorial-art-frame {mix-blend-mode:screen}
-.editorial-paper--ink .editorial-art {filter:grayscale(1) invert(1);opacity:.62}
-.editorial-paper--cover,.editorial-paper--back {background:#e7dbcc}
-.editorial-paper--cover .editorial-art {--art-y:52%;--art-x:19%;--art-w:62%}
-.editorial-paper--back .editorial-art {--art-y:54%;--art-x:25%;--art-w:50%}
-.editorial-paper--flyleaf .editorial-art {--art-y:56%;--art-x:35%;--art-w:30%;opacity:.69}
+.editorial-paper--verse .editorial-art-frame {
+  flex:0 1 var(--art-size);
+  min-height:0;
+  width:min(var(--art-size),calc(96% - var(--art-x)));
+  margin:0 0 0 var(--art-x);
+}
+.editorial-paper--verse:not(.editorial-paper--art-first):not(.editorial-paper--joined) .editorial-art-frame {
+  margin-top:auto;
+  margin-bottom:max(0cqw,calc(var(--art-tail) - 8cqw));
+  /* A minimum gap must remain even when the text fills most of a leaf. */
+  border-top:3cqw solid transparent;
+}
+.editorial-paper--art-first .editorial-art-frame {
+  order:-1;
+  flex:0 0 min(37cqw,var(--art-size));
+  margin-top:var(--art-head);
+}
+.editorial-paper--art-first .editorial-poem {margin-top:5cqw}
+.editorial-paper--joined {
+  display:grid;
+  grid-template-rows: minmax(0,1fr) var(--joined-band);
+  padding-bottom:8%;
+}
+.editorial-paper--joined .editorial-poem {align-self:start}
+.editorial-paper--joined .editorial-art-frame {
+  grid-row:2;
+  width:100%;
+  margin:0;
+}
+.editorial-paper--joined .editorial-art {
+  inset:auto;
+  top:0;
+  left:calc(100% + var(--joined-shift));
+  transform:translateX(-50%);
+  width:auto;
+  height:100%;
+  aspect-ratio:1;
+}
+.editorial-paper--joined.editorial-paper--verso .editorial-art {left:var(--joined-shift)}
+.editorial-paper--dark .editorial-art-frame {mix-blend-mode:screen}
+.editorial-paper--dark .editorial-art {filter:grayscale(1) invert(1);opacity:.75}
+.editorial-paper--ink .editorial-art-frame {
+  flex-basis:43cqw;
+  width:60%;
+  margin:9cqw 0 0 20%;
+}
+.editorial-paper--ink .editorial-poem {margin:11cqw 12% 0 26%}
+.editorial-paper--cover .editorial-art-frame {
+  position:absolute;
+  inset:53% 19% 11%;
+}
+.editorial-paper--cover .editorial-art {opacity:.69}
+.editorial-colophon {
+  position:absolute;
+  inset:auto 10% 12%;
+  margin:0;
+  text-align:center;
+  text-transform:uppercase;
+  letter-spacing:.19em;
+  font:500 2.4cqw/1.4 var(--font-ui,system-ui,sans-serif);
+}
 .editorial-cover {position:relative;z-index:1;margin:28cqw 10cqw 0;text-align:left}
 .editorial-cover p {margin:0}
 .editorial-cover p:first-child {
@@ -150,26 +214,23 @@
     height:auto;
   }
   .editorial-stage--mobile .editorial-paper--verse {padding-bottom:35px}
-  .editorial-stage--mobile .editorial-poem {
-    position:relative;
-    inset:auto;
-    margin:clamp(40px,10cqw,59px) 8% 16px;
-  }
+  .editorial-stage--mobile .editorial-poem {margin:clamp(40px,10cqw,59px) 8% 16px}
   .editorial-stage--mobile .editorial-poem h2 {font-size:clamp(22px,7.1cqw,30px)}
   .editorial-stage--mobile .editorial-verse {font-size:clamp(14px,3.4cqw,16px);line-height:1.60}
   .editorial-stage--mobile .editorial-punch {font-size:clamp(20px,5cqw,25px)}
   .editorial-stage--mobile .editorial-paper--verse .editorial-art-frame {
-    position:relative;
-    inset:auto;
-    height:clamp(138px,52cqw,218px);
+    flex:0 0 auto;
+    height:clamp(140px,54cqw,225px);
     margin-top:auto;
   }
-  .editorial-stage--mobile .editorial-paper--verse .editorial-art {top:0;height:100%;object-fit:contain}
-  .editorial-stage--mobile .editorial-paper--joined .editorial-art {object-fit:fill}
-  .editorial-stage--mobile .editorial-paper--art-first .editorial-art-frame,
-  .editorial-stage--mobile .editorial-paper--ink .editorial-art-frame {order:-1;margin-top:18px}
-  .editorial-stage--mobile .editorial-paper--art-first .editorial-poem,
-  .editorial-stage--mobile .editorial-paper--ink .editorial-poem {margin-top:14px}
-  .editorial-stage--mobile .editorial-paper[data-order="47"][data-panel="1"] .editorial-poem {left:auto;margin-inline-start:22%}
+  .editorial-stage--mobile .editorial-paper--joined .editorial-art {
+    inset:0;
+    width:100%;
+    height:100%;
+    transform:none;
+  }
+  .editorial-stage--mobile .editorial-paper--art-first .editorial-art-frame {margin-top:18px}
+  .editorial-stage--mobile .editorial-paper--art-first .editorial-poem {margin-top:14px}
+  .editorial-stage--mobile .editorial-paper--ink .editorial-poem {margin-inline-start:22%}
   .editorial-stage--mobile .editorial-folio {font-size:11px}
 }
