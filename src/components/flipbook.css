@@ -42,7 +42,7 @@
 .editorial-stage {width:100%;max-width:920px;margin:auto;scroll-margin-top:5rem}
 .editorial-volume {filter:drop-shadow(0 12px 27px #0007)}
 /* PageFlip 2 uses stf__wrapper in HTML but ships a misspelled rule. */
-.editorial-volume .stf__wrapper {position:relative;width:100%;box-sizing:border-box}
+.editorial-volume .stf__wrapper {position:relative;width:100%;aspect-ratio:920/638;padding-bottom:0!important}
 .editorial-volume .stf__block {inset:0}
 .editorial-leaf {overflow:hidden;background:var(--paper)}
 .editorial-paper {
