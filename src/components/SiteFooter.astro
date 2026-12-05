@@ -1,6 +1,6 @@
 ---
-import { getSupportConfig, supportPath } from "../lib/book-support.mjs";
-const { enabled } = getSupportConfig(import.meta.env);
+import { getSiteSupport, supportPath } from "../lib/book-support.mjs";
+const { enabled } = getSiteSupport();
 ---
 <footer class="site-footer">
   <span>Mèo Đen Không Ngủ</span>
