@@ -4,7 +4,10 @@ import { getCollection } from "astro:content";
 
 const poems = (await getCollection("poems"))
   .filter((poem) => poem.data.published)
-  .sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
+  .sort((a, b) =>
+    b.data.date.valueOf() - a.data.date.valueOf() ||
+    (a.data.order ?? Infinity) - (b.data.order ?? Infinity)
+  );
 ---
 
 <BaseLayout
