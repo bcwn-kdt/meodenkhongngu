@@ -10,18 +10,25 @@ const artUrl = (art) => import.meta.env.BASE_URL + "art/graphite/" + art + ".web
 function Paper({ page, index, visible, mobile }) {
   const {
     kind, plate, art, spread, panel, align, top, x, y, w, h, face, noArt, letterpress,
-    title, text, lastLine, order,
+    title, text, lastLine, order, dark,
   } = page;
   const lines = text?.split("\n").length ?? 0;
   const cover = kind === "cover" || kind === "back";
   const isDense = lines >= 15;
-  const imageFirst = !spread && kind === "verse" && y <= 16;
+  const imageFirst = (!spread && kind === "verse" && y <= 16) || letterpress;
+  const shared = spread && !letterpress && !noArt;
+  const showArt = !noArt && !(mobile && shared && panel === 1);
   const paperStyle = {
-    "--text-y": top + "%", "--art-x": x + "%", "--art-y": y + "%",
-    "--art-w": w + "%", "--art-h": h == null ? undefined : h + "%",
+    "--poem-top": (top * 1.3869) + "cqw",
+    "--art-x": x + "%",
+    "--art-size": w + "cqw",
+    "--art-head": Math.min(24,y * 1.3869) + "cqw",
+    "--art-tail": Math.max(8,Math.min(25, (100-y) * 1.3869 - w * .84)) + "cqw",
+    "--joined-band": h == null ? undefined : Math.min(41,h * .815) + "%",
+    "--joined-shift": h == null ? undefined : Math.max(-8,Math.min(8,(x + (panel === 1 ? 100 : 0) - 28) / 2)) + "cqw",
   };
   const classes = [
-    "editorial-paper", "editorial-paper--" + kind, index % 2 === 1 && "editorial-paper--left-leaf", (spread && !letterpress) && "editorial-paper--joined",
+    "editorial-paper", "editorial-paper--" + kind, index % 2 === 1 && "editorial-paper--left-leaf", shared && "editorial-paper--joined", dark && "editorial-paper--dark",
     panel === 1 && "editorial-paper--verso", letterpress && "editorial-paper--ink",
     imageFirst && "editorial-paper--art-first", noArt && "editorial-paper--no-art",
     order === 25 && "editorial-paper--title-poem",
@@ -36,6 +43,7 @@ function Paper({ page, index, visible, mobile }) {
           <p className="editorial-cover__title">Va vào<br/>lần yêu cuối</p>
         </div>
       )}
+      {kind === "back" && <p className="editorial-colophon">Mèo Đen Không Ngủ</p>}
       {kind === "verse" && (
         <article className={"editorial-poem editorial-poem--" + align + (isDense ? " editorial-poem--dense" : "")}
           aria-label={title}>
@@ -46,7 +54,7 @@ function Paper({ page, index, visible, mobile }) {
           {lastLine && <p className="editorial-punch">{lastLine}</p>}
         </article>
       )}
-      {!noArt && <div className="editorial-art-frame">
+      {showArt && <div className="editorial-art-frame">
         <img src={artUrl(art)} className="editorial-art" draggable={false} decoding="async"
           alt={spread && panel === 1 && !letterpress && !mobile ? "" : plate[1]}/>
       </div>}
@@ -153,7 +161,7 @@ export default function FlipBook({ poems }) {
   );
 
   return (
-    <section className="editorial-book" data-edition="chu-nho" aria-labelledby="editorial-book-title" onKeyDown={onKeyDown}>
+    <section className="editorial-book" data-edition="giay-den" aria-labelledby="editorial-book-title" onKeyDown={onKeyDown}>
       <h1 id="editorial-book-title">Va vào lần yêu cuối</h1>
       {nav()}
       <div className={"editorial-stage" + (mobile ? " editorial-stage--mobile" : "")} ref={stage}

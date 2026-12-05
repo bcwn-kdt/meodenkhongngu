@@ -29,22 +29,28 @@ const single = {
 // the seam; its x-coordinate shifts by exactly one leaf.
 const double = {
   // split, align left, top left, align right, top right, art left, top, width, height
+  1:[1,"L",17,"R",38,25,62,145,42],
   24:[1,"C",18,"L",15,19,55,162,46],
-  25:[2,"L",12,"L",38,39,51,132,55],
-  31:[4,"R",13,"L",33,33,55,130,48],
+  25:[2,"L",10,"L",38,39,51,132,45],
+  30:[1,"L",16,"R",34,28,57,141,43],
+  31:[4,"R",11,"L",33,33,55,130,45],
   32:[1,"L",20,"L",10,35,55,141,47],
   33:[2,"R",12,"L",36,24,58,139,40],
   38:[2,"L",11,"R",23,47,54,112,49],
-  39:[2,"L",9,"R",48,20,58,138,40],
+  39:[2,"L",8,"R",48,20,58,138,36],
+  40:[2,"R",13,"L",34,28,58,138,41],
   41:[1,"L",15,"R",28,34,54,148,47],
   42:[3,"R",14,"L",32,21,55,142,46],
   43:[2,"C",12,"L",32,33,53,135,43],
   44:[4,"L",8,"L",15,24,68,146,28],
-  45:[5,"L",8,"L",15,29,71,138,28],
+  45:[4,"L",8,"L",10,29,71,138,28],
   46:[4,"L",8,"R",23,33,66,135,33],
   47:[4,"L",14,"L",54,16,8,68,39],
+  48:[null,"L",16,"R",34,27,58,145,39],
   49:[1,"R",17,"L",30,26,58,143,40],
+  52:[1,"L",14,"L",30,22,55,143,43],
   53:[2,"R",13,"L",24,22,57,157,43],
+  54:[2,"C",17,"L",39,26,56,140,45],
 };
 
 export function readVerse(body) {
@@ -66,25 +72,19 @@ export function splitVerse(verse, stanza) {
   return [lines.slice(0, i).join("\n"), lines.slice(i).join("\n"), "\n"];
 }
 
-const flyleaves = [endpaper, ["C","Lá xô thơm"], ["C","Hai viên sỏi"], ["C","Một chiếc lông vũ"],
-  ["C","Viên sỏi có vân"], ["C","Một nhánh cây khô"]];
+// Changes of paper follow the poems, not a repeating alternation.
+const darkPaper = new Set([7,17,24,32,35,42,49]);
 
 export function makeBook(poems) {
-  let flyleafIndex = 0;
-  const pause = (key) => {
-    const i = flyleafIndex++ % flyleaves.length;
-    return { key, kind:"flyleaf", plate:flyleaves[i], art:61+i };
-  };
-  const pages = [{ key:"cover", kind:"cover", plate:cover, art:60 }];
+  const pages = [{ key:"cover", kind:"cover", plate:cover, art:60, dark:true }];
   const chapters = [];
   for (const poem of poems) {
     const { id, order, title } = poem;
     const verse = readVerse(poem.body);
     const plate = plates[order - 1] ?? endpaper;
     const art = plate === endpaper ? 61 : order;
-    const base = { kind:"verse", title, order, plate, art };
+    const base = { kind:"verse", title, order, plate, art, dark:darkPaper.has(order) };
     const isDouble = Boolean(double[order] || verse.split("\n").length > 17);
-    if (isDouble && pages.length % 2 === 0) pages.push(pause("flyleaf-" + id));
     chapters.push({ id, title, index:pages.length });
     if (!isDouble) {
       const [align, top, x, y, w, face] = single[order] ?? [plate[0],22,24,57,51];
@@ -99,10 +99,9 @@ export function makeBook(poems) {
       : [right, null];
     pages.push({ ...base, key:id+"-0", spread:true, panel:0, text:left, align:a0, top:t0,
       x, y, w, h, separator, noArt:letterpress });
-    pages.push({ ...base, key:id+"-1", spread:true, panel:1, text, lastLine, align:a1, top:t1,
+    pages.push({ ...base, key:id+"-1", dark:base.dark || letterpress, spread:true, panel:1, text, lastLine, align:a1, top:t1,
       x:letterpress ? x : x-100, y, w, h, letterpress });
   }
-  if (pages.length % 2 === 0) pages.push(pause("endpaper"));
-  pages.push({ key:"back", kind:"back", plate:["C","Một chiếc phao ở đường chân trời"], art:67 });
+  pages.push({ key:"back", kind:"back", noArt:true, dark:true });
   return { pages, chapters };
 }
