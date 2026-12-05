@@ -1,6 +1,6 @@
 ---
-import { getSupportConfig } from "../lib/book-support.mjs";
-const { enabled, preview, qr, account } = getSupportConfig(import.meta.env);
+import { getSiteSupport } from "../lib/book-support.mjs";
+const { enabled, preview, qr, account } = getSiteSupport();
 ---
 {enabled && (
   <section class="book-tip" id="gui-chut-thuong" aria-labelledby="gui-chut-thuong-title" data-book-tip>
