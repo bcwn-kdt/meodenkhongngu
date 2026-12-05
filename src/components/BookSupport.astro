@@ -34,7 +34,7 @@ const { enabled, preview, qr, account } = getSiteSupport();
           <div><dt>Số tài khoản</dt><dd data-tip-number>{account.number}</dd></div>
         </dl>}
         <div class="book-tip__actions">
-          {qr && <a href={qr} download="Gui-chut-thuong-QR" class="book-tip__button">Lưu ảnh mã QR</a>}
+          {qr && <a href={qr} download={`Gui-chut-thuong-QR.${qr.split(".").pop()}`} class="book-tip__button">Lưu ảnh mã QR</a>}
           {account && <button type="button" class="book-tip__button" data-tip-copy>Sao chép số tài khoản</button>}
         </div>
         {account && <p class="book-tip__status" aria-live="polite" data-tip-status></p>}
