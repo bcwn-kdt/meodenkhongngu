@@ -29,9 +29,12 @@ test("pair alignment, exact drawing continuity, and local assets", () => {
   assert.equal(pages[0].kind,"cover");
   assert.equal(pages.at(-1).kind,"back");
   assert.equal(pages.length % 2,0);
-  assert.equal(pages.filter((p) => p.spread && p.panel === 0).length,16);
+  assert.equal(pages.filter((p) => p.spread && p.panel === 0).length,22);
+  assert.ok(pages[0].dark && pages.at(-1).dark);
+  assert.ok(pages.filter((p) => p.dark && p.kind === "verse").length >= 8);
+  assert.ok(pages.slice(1,-1).every((page) => page.kind === "verse" && page.text.trim().length));
   for (const [i,page] of pages.entries()) {
-    assert.ok(existsSync(new URL("../public/art/graphite/"+page.art+".webp",import.meta.url)));
+    if (!page.noArt) assert.ok(existsSync(new URL("../public/art/graphite/"+page.art+".webp",import.meta.url)));
     if (page.spread && page.panel === 0) {
       assert.equal(i % 2,1);
       const next = pages[i+1];
